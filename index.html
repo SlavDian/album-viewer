@@ -12,7 +12,7 @@
  try{
  const raw=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const res=await fetch('./album.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+ const res=await fetch('./album.bin',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
  if(!res.ok)throw Error();
  const data=new Uint8Array(await res.arrayBuffer());
  const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
@@ -23,3 +23,4 @@
  }catch{msg.textContent='Не удалось открыть альбом. Проверьте соединение и откройте ссылку целиком.'}
 })();
 </script></body></html>
+
