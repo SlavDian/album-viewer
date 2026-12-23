@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
+<title>Семейный альбом</title>
+<style>body{margin:0;background:#faf7ef;color:#19483e;font:19px/1.6 system-ui;display:grid;min-height:100dvh;place-items:center}main{max-width:28em;padding:24px;text-align:center}h1{font:normal 38px Georgia}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#faf7ef}</style></head>
+<body><main><h1>Семейный альбом</h1><p id="status">Откройте полную ссылку, которую вам прислали в семье.</p></main>
+<script>
+(async()=>{
+ const msg=document.getElementById('status');
+ const token=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{43}$/.test(token))return;
+ msg.textContent='Открываем семейный альбом…';
+ try{
+ const raw=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const res=await fetch('./album.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error();
+ const data=new Uint8Array(await res.arrayBuffer());
+ const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+ const frame=document.createElement('iframe');frame.title='Семейный альбом';
+ frame.setAttribute('sandbox','allow-scripts');
+ frame.src=URL.createObjectURL(new Blob([page],{type:'text/html;charset=UTF-8'}));
+ document.body.replaceChildren(frame);
+ }catch{msg.textContent='Не удалось открыть альбом. Проверьте соединение и откройте ссылку целиком.'}
+})();
+</script></body></html>
